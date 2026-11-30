@@ -1,12 +1,12 @@
-export const REMOTE_CONFIG = Object.freeze({
+﻿export const REMOTE_CONFIG = Object.freeze({
   httpsOrigin: "https://excavadora-iot-backend-bridge.vercel.app",
   wssUrl: "wss://excavadora-iot-backend-bridge.vercel.app/api/ws",
   vehicleId: 1,
   timeoutMs: 10000,
   reconnectDelays: Object.freeze([1000, 2000, 4000, 8000, 15000]),
-  // CONTROL publica el puente, pero su configuración local declara upstreams HTTP/WS.
-  authenticationEnabled: false,
-  // Requiere confirmación de hardware desconectado y autorización explícita.
+  // CONTROL publica el puente, pero su configuraciÃ³n local declara upstreams HTTP/WS.
+  authenticationEnabled: true,
+  // Requiere confirmaciÃ³n de hardware desconectado y autorizaciÃ³n explÃ­cita.
   movementEnabled: false
 });
 
@@ -20,4 +20,5 @@ export const ROUTES = Object.freeze({
   catalog: id => "/api/v1/comandos/vehiculo/" + id,
   move: id => "/api/v1/estado/vehiculos/" + id + "/movimiento"
 });
+
 

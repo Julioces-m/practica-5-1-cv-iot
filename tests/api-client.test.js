@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { ApiClient } from "../assets/js/api-client.js";
 import { REMOTE_CONFIG } from "../assets/js/remote-config.js";
@@ -23,11 +23,41 @@ test("autentica y consulta perfil, vehículo y catálogo por las rutas documenta
   assert.ok(calls.every(([, options]) => options.redirect === "error" && options.credentials === "omit"));
 });
 
-test("la configuración de producción bloquea autenticación y movimiento antes de consultar la red", async () => {
-  const api = new ApiClient({ fetcher: () => assert.fail("No debe salir una solicitud") });
-  await assert.rejects(api.login("operador@example.test", "ficticio"), { code: "LOCKED" });
+test("produccion permite autenticacion pero bloquea movimientos remotos", async () => {
+  const calls = [];
+
+  assert.equal(REMOTE_CONFIG.authenticationEnabled, true);
+  assert.equal(REMOTE_CONFIG.movementEnabled, false);
+
+  const api = new ApiClient({
+    fetcher: async (url) => {
+      calls.push(url.pathname);
+      return json(credentials);
+    }
+  });
+
+  await api.login("operador@example.test", "ficticio");
+
   await assert.rejects(api.move(1), { code: "LOCKED" });
   await assert.rejects(api.move(11, { stop: true }), { code: "LOCKED" });
+
+  assert.deepEqual(calls, ["/api/v1/auth/login"]);
+});
+
+test("autenticacion deshabilitada bloquea solicitudes de red", async () => {
+  const api = new ApiClient({
+    config: {
+      ...REMOTE_CONFIG,
+      authenticationEnabled: false,
+      movementEnabled: false
+    },
+    fetcher: () => assert.fail("No debe salir una solicitud")
+  });
+
+  await assert.rejects(
+    api.login("operador@example.test", "ficticio"),
+    { code: "LOCKED" }
+  );
 });
 
 test("centraliza la renovación y reintenta solo una vez la consulta protegida", async () => {
@@ -114,4 +144,5 @@ test("cerrar sesión invalida las consultas y una respuesta de autenticación ta
   await assert.rejects(login, { code: "CANCELLED" });
   await assert.rejects(api.me(), { code: "SESSION" });
 });
+
 
