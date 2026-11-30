@@ -1,0 +1,15 @@
+@media (max-width: 850px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 550px) {
+  .shell { width: calc(100% - 24px); }
+  .panel, .services div { padding: .7rem; }
+  .sidebar { grid-template-columns: minmax(0, 1fr); }
+  .services, .hands { gap: .5rem; }
+  .services div { align-items: flex-start; flex-direction: column; gap: .15rem; }
+  .services strong { font-size: .67rem; }
+  .emergency span { display: none; }
+  .camera-container { aspect-ratio: 4 / 3; }
+}
+

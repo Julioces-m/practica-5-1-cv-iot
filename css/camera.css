@@ -1,0 +1,32 @@
+.camera-container {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  background: #0b131a;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.camera-container video, .camera-container canvas, .camera-placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.camera-container video, .camera-container canvas { object-fit: contain; }
+.camera-container[data-mirrored="true"] video { transform: scaleX(-1); }
+.camera-container canvas { pointer-events: none; }
+.camera-placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .75rem;
+  text-align: center;
+  padding: 1rem;
+  color: var(--muted);
+  background: linear-gradient(#1b2b3670 1px, transparent 1px), linear-gradient(90deg, #1b2b3670 1px, transparent 1px), #0b131a;
+  background-size: 28px 28px;
+}
+.camera-placeholder[hidden] { display: none; }
+.reticle { width: 48px; height: 48px; border: 2px dashed #536879; border-radius: 8px; }
+.camera-meta { gap: .25rem 1rem; margin-top: .5rem; flex-wrap: wrap; color: var(--muted); font-size: .75rem; }
+

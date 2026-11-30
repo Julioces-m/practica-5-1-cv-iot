@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171e">
+  <meta name="description" content="Laboratorio de visión por computadora y simulación de control por gestos para un vehículo IoT">
+  <title>Laboratorio CV · Vehículo IoT</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/camera.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+  <script type="importmap">
+    { "imports": { "@mediapipe/tasks-vision": "./vendor/mediapipe/vision_bundle.mjs" } }
+  </script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell header-content">
+      <div class="brand">
+        <img src="./assets/favicon.svg" alt="" width="36" height="36">
+        <div>
+          <h1>Laboratorio CV</h1>
+          <p>Vehículo IoT · Control por gestos</p>
+        </div>
+      </div>
+      <div class="emergency">
+        <button id="stopSimulation" type="button" aria-describedby="stopHint">STOP</button>
+        <span id="stopHint">Detener simulación</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="services" aria-label="Estado de integración">
+      <div><span>API AWS</span><strong id="apiStatus" role="status">SIN VERIFICAR</strong></div>
+      <div><span>WSS</span><strong id="wsStatus">SIN VERIFICAR</strong></div>
+      <div><span>RDS</span><strong id="rdsStatus">SIN VERIFICAR</strong></div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel vision" aria-labelledby="visionHeading">
+        <div class="panel-heading">
+          <h2 id="visionHeading">Visión de cámara</h2>
+          <span id="cameraStatus" class="tag" role="status">Cámara cerrada</span>
+        </div>
+        <div id="cameraContainer" class="camera-container">
+          <video id="cameraVideo" autoplay muted playsinline></video>
+          <canvas id="handCanvas" aria-label="Seguimiento de landmarks de ambas manos"></canvas>
+          <div id="cameraPlaceholder" class="camera-placeholder">
+            <span class="reticle" aria-hidden="true"></span>
+            <p>Inicia la cámara para detectar tus manos.</p>
+          </div>
+        </div>
+        <div class="camera-meta">
+          <span id="fpsCounter">FPS: 0</span>
+          <span id="handCounter">Manos: 0</span>
+          <span id="previewMode">Vista espejo</span>
+        </div>
+        <div class="actions">
+          <button id="startCamera" class="primary" type="button">Iniciar cámara</button>
+          <button id="stopCamera" type="button" disabled>Cerrar cámara</button>
+        </div>
+        <div class="hands">
+          <article class="hand-card left">
+            <h3>Mano izquierda</h3>
+            <p id="leftHandStatus">Sin seguimiento</p>
+            <details><summary>Geometría</summary><pre id="leftGeometry">—</pre></details>
+          </article>
+          <article class="hand-card right">
+            <h3>Mano derecha</h3>
+            <p id="rightHandStatus">Sin seguimiento</p>
+            <details><summary>Geometría</summary><pre id="rightGeometry">—</pre></details>
+          </article>
+        </div>
+      </section>
+
+      <div class="sidebar">
+        <section class="panel" aria-labelledby="controlHeading">
+          <div class="panel-heading">
+            <h2 id="controlHeading">Control local</h2>
+            <span id="sessionState" class="tag" role="status">DESARMADO</span>
+          </div>
+          <div id="commandStatus" class="command-display" role="status">Sin orden activa</div>
+          <p id="controlHint" class="muted">Modo LOCAL · Envío remoto bloqueado</p>
+          <div class="actions">
+            <button id="selectLocal" type="button" aria-pressed="true" disabled>Modo local</button>
+            <button id="selectRemote" type="button" aria-pressed="false" disabled>Modo remoto</button>
+          </div>
+          <div class="calibration">
+            <h3>Calibración neutral</h3>
+            <p>Extiende ambos índices hacia arriba, flexiona los demás dedos y mantén las manos quietas.</p>
+            <p id="calibrationStatus" class="calibration-status" role="status">Pendiente</p>
+            <button id="calibrateNeutral" type="button" disabled>Calibrar ambas manos</button>
+          </div>
+          <button id="resumeSimulation" class="primary arm" type="button" disabled>Rearmar simulación</button>
+          <p class="muted">Para rearmar, muestra un índice vertical en zona neutral y evita cualquier otro gesto.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="transportHeading">
+          <div class="panel-heading">
+            <h2 id="transportHeading">Integración AWS</h2>
+            <button id="diagnoseRemote" type="button">Consultar diagnóstico</button>
+          </div>
+          <dl class="transport">
+            <div><dt>Sesión</dt><dd id="authStatus">Sin sesión</dd></div>
+            <div><dt>Vehículo</dt><dd id="selectedVehicle">ID 1 · Pendiente</dd></div>
+            <div><dt>Catálogo remoto</dt><dd id="catalogStatus">Pendiente</dd></div>
+            <div><dt>Aceptación HTTP</dt><dd id="httpAcceptance">Sin solicitudes</dd></div>
+            <div><dt>Último evento WSS</dt><dd id="lastWsEvent">Sin eventos recibidos</dd></div>
+            <div><dt>Ejecución física</dt><dd>Sin verificar</dd></div>
+          </dl>
+          <p id="authBlock" class="muted">Inicio de sesión bloqueado hasta confirmar transporte seguro y protocolo WSS.</p>
+          <form id="remoteLogin" hidden>
+            <label for="remoteEmail">Correo</label>
+            <input id="remoteEmail" type="email" autocomplete="username" minlength="5" maxlength="150" required>
+            <label for="remotePassword">Contraseña</label>
+            <input id="remotePassword" type="password" autocomplete="current-password" maxlength="128" required>
+            <button type="submit">Iniciar sesión</button>
+          </form>
+          <button id="remoteLogout" type="button" hidden>Cerrar sesión</button>
+        </section>
+      </div>
+    </div>
+
+    <div class="workspace workspace-bottom">
+      <section class="panel" aria-labelledby="legendHeading">
+        <div class="panel-heading"><h2 id="legendHeading">Leyenda de gestos</h2><span class="tag">Propuesta</span></div>
+        <p class="muted">Correspondencia pendiente de verificación.</p>
+        <table>
+          <thead><tr><th scope="col">ID</th><th scope="col">Comando</th><th scope="col">Gesto</th></tr></thead>
+          <tbody id="gestureLegend"></tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-labelledby="consoleHeading">
+        <div class="panel-heading">
+          <h2 id="consoleHeading">Consola de eventos</h2>
+          <button id="clearConsole" type="button">Limpiar</button>
+        </div>
+        <div id="eventConsole" class="event-console" role="log" aria-label="Eventos locales" tabindex="0"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="shell">
+    Laboratorio CV · Seguimiento de manos con MediaPipe Hand Landmarker de Google AI Edge
+    · <a href="./vendor/mediapipe/NOTICE.txt">Avisos de terceros</a>
+  </footer>
+</body>
+</html>
+
