@@ -11,15 +11,15 @@ Estados permitidos **Cumplido y verificado**, **Implementado, pendiente de valid
 | Geometría, histéresis, 250 ms, 200 ms, STOP y rearme | Cumplido y verificado | E01 · Casos automatizados con marcas sintéticas. |
 | Calibración y gestos con webcam y validación de latencia real | Implementado, pendiente de validación | E07 · Falta prueba física autorizada con dos manos, oclusión, pérdida de cámara y rearme. |
 | Favicon, créditos, responsividad y STOP por teclado | Cumplido y verificado | E02/E03 · Favicon y avisos servidos, escritorio y 360 px sin desbordamiento, Enter activa STOP. |
-| Cámara y permisos en el dominio HTTPS final | Implementado, pendiente de validación | E07/E09 · Falta desplegar, comprobar permisos del navegador y probar captura y liberación. |
+| Cámara y permisos en el dominio HTTPS final | Implementado, pendiente de validación | E07/E09 · HTTPS y política `camera=(self)` verificados. Queda pendiente probar concesión y denegación de permisos, captura y liberación con webcam. |
 | Diagnóstico público API y RDS | Cumplido y verificado | E05 · HTTP 200 en fase 4. RDS conectado según la API, sin acceso directo a la base. |
 | Contrato REST público y CORS del origen local | Cumplido y verificado | E06 · OpenAPI 3.1 desplegado y preflights de login y Bearer observados en fases 3 y 4. |
 | REST autenticado, perfil, vehículo y catálogo real | Bloqueado por infraestructura | E08 · Verificar el trayecto cifrado hasta FastAPI. 401 anónimo no acredita catálogo observado. |
 | Upgrade WSS, autenticación de panel y eventos reales | Bloqueado por infraestructura | E08 · Confirmar upstream, cifrado y router desplegado sin escrituras de dispositivo por conexión de panel. |
 | Ejecución física y ACK | Bloqueado por infraestructura | E08 · Sin mecanismo seguro de verificación sin hardware confirmado. Mantener los comandos bloqueados. |
 | Exclusividad con joystick y STOP al cambiar de fuente | Pendiente | E08 · Integración futura con CONTROL y prueba autorizada del arbitraje. |
-| Compilación y configuración de Vercel independiente | Cumplido y verificado | E02 · Salida estática local comprobada. |
-| Repo GitHub independiente y despliegue Vercel con URL verificada | Pendiente | E09 · Requiere autorización y confirmación de cuenta, visibilidad y origen. |
+| Compilación y configuración de Vercel independiente | Cumplido y verificado | E02/E09 · La salida estática se verificó localmente y en Vercel Hobby. |
+| Repo GitHub independiente y despliegue Vercel con URL verificada | Cumplido y verificado | E09 · [GitHub público en main](https://github.com/Julioces-m/practica-5-1-cv-iot) y [Vercel HTTPS](https://practica-5-1-cv-iot-peach.vercel.app/). |
 | Portada institucional y anexos finales | Pendiente | Completar datos y agregar solo evidencias reales y revisadas. |
 
 La práctica permanece abierta hasta validar REST autenticado y WSS real.

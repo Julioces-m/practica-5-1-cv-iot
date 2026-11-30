@@ -1,6 +1,8 @@
 # Publicación independiente
 
-Repositorio previsto **practica-5-1-cv-iot**. El proyecto Vercel debe ser independiente de CONTROL. La revisión local verificó el contenido de `dist/`; quedan pendientes las URLs externas y la prueba con webcam sobre el dominio HTTPS definitivo.
+El [repositorio público en GitHub](https://github.com/Julioces-m/practica-5-1-cv-iot) usa la rama `main`. La [aplicación de producción en Vercel Hobby](https://practica-5-1-cv-iot-peach.vercel.app/) es independiente de CONTROL. Ambas URLs se verificaron sin autenticación. El despliegue estático usa `npm run build` y publica `dist/`.
+
+El navegador inició DESARMADO en modo LOCAL. Se verificaron estilos, favicon, bundle JS, cargadores WASM y sus binarios. El modelo de Google respondió por HTTPS y con CORS. La respuesta del sitio declara `camera=(self)` y `microphone=()`. En la comprobación del arranque no se observaron advertencias de contenido mixto. La inferencia controlada con los recursos publicados detectó 21 puntos por mano en una imagen de prueba y cero en un Canvas vacío. La prueba con webcam física en el dominio definitivo queda pendiente.
 
 ## Instalación y verificación local
 
@@ -15,7 +17,7 @@ npm.cmd run dev
 
 El servidor reconstruye `dist/` al iniciar y sirve esa carpeta en [localhost:5500](http://localhost:5500). Si el puerto está ocupado, usa `$env:LAB_CV_PORT = '5510'` antes de ejecutar `npm.cmd run dev`. Para reflejar cambios en archivos fuente, ejecuta nuevamente `npm.cmd run build` o reinicia el servidor. Para diagnosticar AWS desde el navegador usa el origen `http://localhost:5500`, que es el origen CORS comprobado.
 
-## Alcance propuesto
+## Alcance de publicación
 
 | Destino | Contenido |
 | --- | --- |

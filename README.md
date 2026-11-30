@@ -2,6 +2,13 @@
 
 Laboratorio de control por gestos en español. El navegador procesa los fotogramas con MediaPipe Hand Landmarker y visualiza hasta dos manos. El modo LOCAL funciona sin conexión a AWS. Los mandos remotos permanecen bloqueados.
 
+## Publicación
+
+- [Aplicación HTTPS en Vercel Hobby](https://practica-5-1-cv-iot-peach.vercel.app/)
+- [Repositorio público en GitHub, rama main](https://github.com/Julioces-m/practica-5-1-cv-iot)
+
+Se verificaron el inicio DESARMADO, STOP por teclado, la carga HTTPS de los recursos y una inferencia con el bundle y WASM de producción. La calibración con webcam física, REST autenticado y WSS real siguen pendientes.
+
 ## Ejecución
 
 Ejecuta estos comandos desde la raíz con Node.js 24 y npm.

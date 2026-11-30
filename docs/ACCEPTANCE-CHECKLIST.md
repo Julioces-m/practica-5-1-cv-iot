@@ -2,11 +2,11 @@
 
 La [matriz de evidencias de la práctica 5.1](../evidencias/MATRIZ-ACEPTACION.md) contiene un estado explícito por criterio y su prueba o condición de cierre. Verifica que las observaciones del navegador en localhost queden separadas de las pruebas de cámara en HTTPS y de la integración de AWS.
 
-## Condiciones para publicación
+## Publicación verificada
 
-- Confirmar destinatario, visibilidad y aprobación del alcance indicado en la [guía de publicación](PUBLICACION.md).
-- Publicar exclusivamente la compilación estática en Vercel. Comprobar JS y WASM, HTTPS, permisos de cámara, neutral y STOP.
-- Mantener el inicio DESARMADO y el mando remoto deshabilitado. Validar el origen final de CORS únicamente cuando se requiera diagnóstico o integración de servicios.
+- Se verificaron GitHub público y Vercel Hobby en las URLs de la [guía de publicación](PUBLICACION.md).
+- En producción se comprobaron HTTPS, JS, WASM, modelo, política de cámara y STOP por teclado. El permiso del navegador y la calibración con webcam física quedan pendientes.
+- El estado inicial DESARMADO y el mando remoto deshabilitado se verificaron en el dominio público. El CORS de la API para ese origen queda pendiente de validación independiente.
 - Mantener capturas, registros e informe institucional fuera del repositorio y del sitio estático.
 
 ## Condiciones para cerrar la práctica
