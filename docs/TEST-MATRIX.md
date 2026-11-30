@@ -1,6 +1,10 @@
 # Matriz de pruebas
 
-Ejecuta `npm.cmd test`. La suite inicial registró 52 aprobadas y 0 fallidas. La suite final registró 68 aprobadas y 0 fallidas. La suite conserva cobertura de geometría, calibración, lateralidad, histéresis, conflictos, pérdida de seguimiento, estabilidad, STOP y rearme. Las pruebas nuevas cubren JWT y renovación concurrente, catálogo, HTTP 401/403/404/422/503/504, JSON inválido, pérdida de red, timeout, duplicados, invalidación y respuestas tardías, WSS y reconexión acotada, STOP por REST cuando está autorizado y ausencia de reenvío automático.
+Ejecuta `npm.cmd test`. La fase 7 registró 80 aprobadas y 0 fallidas. Conserva las 68 pruebas previas y agrega 12 casos de regresión. La cobertura incluye geometría, calibración, lateralidad, espejo, neutralidad, arbitraje, los once códigos locales, diagnóstico, estabilidad, histéresis, pérdida de seguimiento, STOP y rearme. Las pruebas de autenticación, catálogo, REST y WSS usan dobles de prueba.
+
+## Validación manual con webcam en LOCAL
+
+El 30 de noviembre de 2026, el usuario confirmó que probó con webcam física en el laboratorio local los códigos 1 AVANZAR, 2 RETROCEDER, 3 IZQUIERDA, 4 DERECHA, 5 SUBIR_BRAZO, 6 BAJAR_BRAZO, 7 ABRIR_PALA, 8 CERRAR_PALA, 9 LUZ, 10 SONIDO y 11 DETENER. Informó que los once funcionan correctamente. La confirmación cubre el reconocimiento local. Las mediciones físicas de tiempos, los casos de recuperación y los permisos de cámara en producción siguen pendientes.
 
 ## Evidencia del navegador y de AWS
 

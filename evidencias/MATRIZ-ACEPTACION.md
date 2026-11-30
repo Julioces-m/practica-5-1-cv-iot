@@ -4,12 +4,13 @@ Estados permitidos **Cumplido y verificado**, **Implementado, pendiente de valid
 
 | Criterio | Estado | Evidencia o condición de cierre |
 | --- | --- | --- |
-| Suite automatizada sin regresiones | Cumplido y verificado | E01 · 68 aprobadas, 0 fallidas. |
+| Suite automatizada sin regresiones | Cumplido y verificado | E01 · 80 aprobadas, 0 fallidas, incluidas las 68 previas. |
 | Inicio DESARMADO, modo LOCAL y mando remoto bloqueado | Cumplido y verificado | E01/E03 · Producción, sesión inicial y selector remoto deshabilitado en el navegador. |
 | Modelo MediaPipe, JS y WASM en la aplicación estática | Cumplido y verificado | E02/E04 · Salida local, WASM con MIME correcto e inferencia controlada. |
 | Lateralidad y 21 landmarks por mano | Cumplido y verificado | E01/E04 · Muestra pública con Left: 21 y Right: 21. |
 | Geometría, histéresis, 250 ms, 200 ms, STOP y rearme | Cumplido y verificado | E01 · Casos automatizados con marcas sintéticas. |
-| Calibración y gestos con webcam y validación de latencia real | Implementado, pendiente de validación | E07 · Falta prueba física autorizada con dos manos, oclusión, pérdida de cámara y rearme. |
+| Reconocimiento de los once comandos con webcam en LOCAL | Cumplido y verificado | E07 · Confirmación manual del usuario en el laboratorio local, 30 de noviembre de 2026. |
+| Medición de latencia y recuperación con webcam | Implementado, pendiente de validación | E07 · Medir estabilidad y pérdida de seguimiento. Verificar oclusión, pérdida de cámara y rearme físico. |
 | Favicon, créditos, responsividad y STOP por teclado | Cumplido y verificado | E02/E03 · Favicon y avisos servidos, escritorio y 360 px sin desbordamiento, Enter activa STOP. |
 | Cámara y permisos en el dominio HTTPS final | Implementado, pendiente de validación | E07/E09 · HTTPS y política `camera=(self)` verificados. Queda pendiente probar concesión y denegación de permisos, captura y liberación con webcam. |
 | Diagnóstico público API y RDS | Cumplido y verificado | E05 · HTTP 200 en fase 4. RDS conectado según la API, sin acceso directo a la base. |

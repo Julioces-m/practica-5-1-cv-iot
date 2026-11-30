@@ -1,5 +1,5 @@
-import { GESTURES } from "./gesture-engine.js";
-import { SIDES } from "./hand-observation.js";
+import { GESTURES, isNeutralPose } from "./gesture-engine.js";
+import { HAND_NAMES, SIDES } from "./hand-observation.js";
 
 export const CATALOG = Object.freeze([
   { id: 1, command: "AVANZAR", side: "Right", gesture: GESTURES.OPEN_PALM, label: "Palma derecha abierta" },
@@ -19,17 +19,27 @@ export function mapGesturesToCommand(states = {}, catalog = CATALOG) {
   const detected = SIDES.filter(side => states[side]);
   const matches = catalog.filter(({ side, gesture, tilt, command }) =>
     detected.includes(side) && Object.values(GESTURES).includes(gesture) &&
+    !isNeutralPose(states[side]) &&
     gesture !== GESTURES.FIST && gesture !== GESTURES.UNKNOWN &&
     command !== "DETENER" && command !== "STOP" && states[side]?.gesture === gesture &&
     (tilt === undefined || states[side]?.tilt === tilt)
   );
-  const ambiguous = detected.some(side => states[side].gesture === GESTURES.UNKNOWN) || matches.length > 1;
+  const ambiguityReasons = detected.filter(side => states[side].gesture === GESTURES.UNKNOWN)
+    .map(side => "Mano " + HAND_NAMES[side] + ": " + (states[side].reason ?? "Gesto sin clasificar"));
+  const candidates = matches.map(({ side, command }) => ({ side, command }));
+  if (candidates.length > 1) {
+    ambiguityReasons.push("Órdenes simultáneas: " + candidates.map(({ side, command }) =>
+      command + " (" + HAND_NAMES[side] + ")").join(" y "));
+  }
+  const ambiguous = ambiguityReasons.length > 0;
   const match = ambiguous ? null : matches[0];
   return {
     candidateCommand: match?.command ?? null,
     sourceSide: match?.side ?? null,
     trackingValid: detected.length > 0,
     ambiguous,
+    ambiguityReasons,
+    candidates,
     leftGesture: states.Left?.gesture ?? GESTURES.UNKNOWN,
     rightGesture: states.Right?.gesture ?? GESTURES.UNKNOWN
   };

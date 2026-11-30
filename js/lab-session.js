@@ -1,6 +1,7 @@
 import { CommandController } from "./command-controller.js";
 import { CONFIG } from "./config.js";
-import { GESTURES } from "./gesture-engine.js";
+import { GESTURES, isNeutralPose } from "./gesture-engine.js";
+import { HAND_NAMES } from "./hand-observation.js";
 import { mapGesturesToCommand } from "./gesture-command-mapper.js";
 
 export const MODES = Object.freeze({
@@ -19,6 +20,9 @@ export class LabSession {
   lastNeutral = false;
   stopped = false;
   sourceSide = null;
+  lastDecision = null;
+  lastStop = null;
+  #invalidDetail = null;
   report;
 
   #dispatchToken = null;
@@ -53,6 +57,8 @@ export class LabSession {
   open() {
     this.lastFrame = null;
     this.lastNeutral = false;
+    this.lastDecision = null;
+    this.lastStop = null;
     this.mode = MODES.LOCAL;
     this.report({ type: "MODE" });
   }
@@ -74,13 +80,14 @@ export class LabSession {
         (this.controlMode === "REMOTO" && !this.canArmRemote) ||
         this.lastFrame === null || now - this.lastFrame >= CONFIG.safety.safetyTimeoutMs) return false;
     this.controller.reset();
+    this.#invalidDetail = null;
     this.stopped = false;
     this.mode = MODES.ARMADO;
     this.report({ type: "MODE" });
     return true;
   }
 
-  stop(reason = "Botón STOP", options) {
+  stop(reason = "Botón STOP", options, detail = null) {
     const duplicate = this.stopped;
     const stopRemote = this.armed && this.controlMode === "REMOTO";
     this.#dispatchToken = null;
@@ -89,50 +96,85 @@ export class LabSession {
     this.sourceSide = null;
     this.stopped = true;
     if (this.armed) this.mode = MODES.LOCAL;
-    if (!duplicate) this.report({ type: "STOP", command: "DETENER", reason });
+    if (!duplicate) {
+      this.lastStop = { reason, detail };
+      this.report({ type: "STOP", command: "DETENER", reason });
+    }
     if (stopRemote) this.transport.stop(options);
   }
 
   checkFrameTimeout(now) {
     if (this.lastFrame === null || now - this.lastFrame < CONFIG.safety.safetyTimeoutMs) return;
     this.lastNeutral = false;
-    if (this.armed) this.stop("Sin fotogramas de cámara");
+    if (this.armed) this.stop("Sin fotogramas de cámara", undefined,
+      Math.round(now - this.lastFrame) + " ms desde el último fotograma procesado");
   }
 
-  frame(states, ambiguous, now) {
+  frame(states, ambiguous, now, trackingIssues = []) {
     const mapped = mapGesturesToCommand(states);
+    const reasons = [...trackingIssues, ...mapped.ambiguityReasons];
+    if (ambiguous && !trackingIssues.length) reasons.unshift("Detección ambigua por el seguimiento");
+    const sourceLost = this.sourceSide && !states[this.sourceSide] ? this.sourceSide : null;
+    const decision = {
+      candidates: mapped.candidates,
+      command: sourceLost || ambiguous ? null : mapped.candidateCommand,
+      ambiguity: reasons,
+      tracking: sourceLost ? "Se perdió la mano activa " + HAND_NAMES[sourceLost]
+        : mapped.trackingValid ? "Mano identificada" : "Sin manos identificadas",
+      frameGapMs: this.lastFrame === null ? null : now - this.lastFrame,
+      stabilityMs: 0,
+      invalidMs: 0,
+      result: "Sin evaluación de mando"
+    };
+    this.lastDecision = decision;
     const leftFist = mapped.leftGesture === GESTURES.FIST;
     const rightFist = mapped.rightGesture === GESTURES.FIST;
     if (!ambiguous && leftFist && rightFist) {
+      decision.command = "DETENER";
+      decision.result = "STOP inmediato por ambos puños";
       this.stop("Ambos puños");
       return;
     }
     if (CONFIG.safety.preventiveSingleFist && (leftFist || rightFist)) {
-      this.stop("Puño preventivo");
+      const side = leftFist ? "izquierda" : "derecha";
+      decision.command = "DETENER";
+      decision.result = "STOP inmediato por puño";
+      this.stop("Puño preventivo", undefined, "Puño en mano " + side);
       return;
     }
 
     this.checkFrameTimeout(now);
     this.lastFrame = now;
-    this.lastNeutral = !ambiguous && mapped.trackingValid &&
-      Object.values(states).every(state => state.gesture === GESTURES.INDEX && state.tilt === 0);
+    this.lastNeutral = !ambiguous && mapped.trackingValid && Object.values(states).every(isNeutralPose);
     if (!this.armed) return;
 
-    const sourceLost = this.sourceSide && !states[this.sourceSide];
+    const before = this.controller.getState();
+    const trackingValid = mapped.trackingValid && !sourceLost;
+    if (before.invalidSince === null && (!trackingValid || reasons.length)) {
+      this.#invalidDetail = [...(!trackingValid ? [decision.tracking] : []), ...reasons].join(" · ");
+    }
     const event = this.controller.update({
       candidateCommand: mapped.candidateCommand,
-      trackingValid: mapped.trackingValid && !sourceLost,
+      trackingValid,
       ambiguous: ambiguous || mapped.ambiguous,
       now
     });
+    decision.result = event.reason;
+    if (event.reason === "WAITING_FOR_STABILITY") decision.stabilityMs = event.elapsedMs;
+    if (event.type === "COMMAND" || event.reason === "COMMAND_ALREADY_ACTIVE") {
+      decision.stabilityMs = CONFIG.safety.activationMs;
+    }
+    if (event.reason === "WAITING_FOR_TRACKING") decision.invalidMs = event.elapsedMs;
 
     if (event.type === "STOP") {
-      const reasons = {
+      const labels = {
         TRACKING_LOST: "Pérdida de seguimiento",
         AMBIGUOUS_GESTURE: "Gesto ambiguo",
         NO_COMMAND: "Sin gesto de mando"
       };
-      this.stop(reasons[event.reason] ?? event.reason);
+      if (before.invalidSince !== null) decision.invalidMs = now - before.invalidSince;
+      this.stop(labels[event.reason] ?? event.reason, undefined,
+        event.reason === "NO_COMMAND" ? "Se mantuvo la pose sin orden tras un mando activo" : this.#invalidDetail);
       return;
     }
 

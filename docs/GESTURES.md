@@ -24,6 +24,21 @@ La calibración captura la media por mano de al menos cinco muestras durante 500
 
 La inclinación entra en acción a partir de ±22° respecto de su neutral y se libera al volver a ±12°. Las inclinaciones absolutas de más de 75° se tratan como pose ambigua. La pinza entra con una razón 4–8/0–9 ≤ 0,28 y se conserva hasta 0,36. Un índice centrado es neutral. Si otro gesto sigue activo, mantén visible la mano que lo originó mientras cambias de pose. Dos órdenes candidatas en el mismo fotograma se consideran ambiguas.
 
+## Revisión de diagnóstico con webcam
+
+El usuario confirmó el funcionamiento de los once comandos con webcam física en el laboratorio local el 30 de noviembre de 2026. La guía permite repetir los casos y registrar condiciones de recuperación en el dominio publicado.
+
+1. Abre [el laboratorio local](http://localhost:5500/), recarga la página y despliega **Diagnóstico de gestos**. Pulsa **Iniciar cámara**. Comprueba izquierda y derecha por separado. La vista está reflejada y las etiquetas corresponden a tus manos anatómicas.
+2. Pulsa **Calibrar ambas manos**. Sostén las dos palmas con su eje muñeca–dedo medio hacia arriba, solo el índice extendido y los demás dedos flexionados. Mantén la pose quieta alrededor de un segundo hasta ver **Calibrada · ambas manos** y **Neutral** para ambas. Si falla, copia en ese momento el diagnóstico para conservar el motivo de la calibración.
+3. Pulsa **Rearmar simulación** mientras la pose neutral sigue visible. Mantén la izquierda fuera del cuadro y prueba con la derecha, en casos separados, palma abierta, pinza de pulgar e índice con los otros dedos extendidos y V. Esperadas AVANZAR, RETROCEDER y LUZ. Sostén cada gesto alrededor de medio segundo. Vuelve al índice centrado y rearma manualmente cuando aparezca STOP. Repite con la mano izquierda y la derecha fuera del cuadro. Esperadas IZQUIERDA, DERECHA y SONIDO.
+4. Repite **palma derecha abierta** con el índice izquierdo en **Neutral**. Después, mantén el índice izquierdo neutral mientras inclinas la mano derecha con el índice extendido hacia cada lado de la pantalla. Esperadas SUBIR_BRAZO y BAJAR_BRAZO. Con el índice derecho neutral, inclina el índice izquierdo hacia la izquierda y luego hacia la derecha en intentos separados. Esperadas ABRIR_PALA y CERRAR_PALA.
+5. En intentos separados, muestra dos palmas abiertas durante más de 200 ms, cierra un puño y pulsa el botón STOP. Esperadas ambigüedad por dos órdenes, STOP preventivo inmediato y STOP por botón, respectivamente. Las dos manos neutrales son una postura de reposo válida; después de una orden activa puede aparecer el STOP previsto por 200 ms sin orden.
+6. Al reproducir el primer fallo, pulsa **Copiar diagnóstico** y pega el bloque completo junto con el gesto intentado, la mano que debía estar neutral o fuera de cuadro y el paso de la guía. El bloque incluye el fotograma actual, el último STOP y cambios recientes. Para otro intento puedes limpiar el historial. El texto contiene ángulos y conteos, sin fotogramas, coordenadas crudas, identificadores de cámara ni tokens.
+
+Un índice detectado antes de la calibración se identifica como pose de índice y todavía carece de una zona neutral de control. Una vez calibrado, el índice centrado no participa en el arbitraje. Una segunda mano desconocida o con lateralidad ambigua sigue bloqueando el mando. La falta de una mano que ya estaba activa conserva su parada preventiva.
+
+En la verificación local con imágenes públicas, el índice vertical, la V y el puño se clasificaron en CPU. La foto de dos manos en postura natural dio dedos inciertos. La muestra de dos manos derechas dio lateralidad duplicada con puntuaciones altas. Son casos distintos que la interfaz anterior agrupaba. Las fotos no identifican la causa concreta de un vídeo de webcam. [Muestras de gestos de MediaPipe](https://github.com/google-ai-edge/mediapipe-samples/blob/main/examples/gesture_recognizer/python/gesture_recognizer.ipynb) · [Coordenadas y lateralidad en Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker)
+
 Edita las reglas, lados y etiquetas en `CATALOG` dentro de `js/gesture-command-mapper.js`. Los umbrales están en `js/config.js`. DETENER se arbitra por una vía prioritaria independiente del catálogo.
 
 ## Correspondencia para AWS

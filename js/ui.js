@@ -3,6 +3,8 @@ import { CATALOG } from "./gesture-command-mapper.js";
 import { previewX } from "./hand-observation.js";
 import { validateLandmarks } from "./hand-geometry.js";
 import { MODES } from "./lab-session.js";
+import { isNeutralPose } from "./gesture-engine.js";
+import { describeGestureDiagnostics, GestureDiagnosticHistory } from "./gesture-diagnostics.js";
 
 const CONNECTIONS = [
   [0, 1], [1, 2], [2, 3], [3, 4],
@@ -45,6 +47,12 @@ export class UIController {
     this.sessionState = get("sessionState");
     this.calibrationStatus = get("calibrationStatus");
     this.controlHint = get("controlHint");
+    this.gestureDiagnostics = get("gestureDiagnostics");
+    this.gestureDiagnosticText = get("gestureDiagnosticsCurrent");
+    this.gestureDiagnosticCopyText = get("gestureDiagnosticsCopyText");
+    this.gestureDiagnosticStatus = get("gestureDiagnosticsStatus");
+    this.gestureDiagnosticHistory = new GestureDiagnosticHistory();
+    get("copyGestureDiagnostics").addEventListener("click", () => void this.copyGestureDiagnostics());
     this.remoteFields = {
       api: get("apiStatus"), wss: get("wsStatus"), rds: get("rdsStatus"),
       auth: get("authStatus"), vehicle: get("selectedVehicle"), catalog: get("catalogStatus"),
@@ -80,6 +88,30 @@ export class UIController {
     this.console.append(entry);
     if (this.console.childElementCount > 100) this.console.firstElementChild.remove();
     this.console.scrollTop = this.console.scrollHeight;
+  }
+
+  updateGestureDiagnostics(input) {
+    if (!this.gestureDiagnostics.open) return;
+    const snapshot = describeGestureDiagnostics(input);
+    this.gestureDiagnosticHistory.record(snapshot);
+    setText(this.gestureDiagnosticText, snapshot.text);
+  }
+
+  async copyGestureDiagnostics() {
+    const text = this.gestureDiagnosticHistory.exportText();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      this.gestureDiagnosticCopyText.hidden = true;
+      this.gestureDiagnosticCopyText.value = "";
+      setText(this.gestureDiagnosticStatus, "Diagnóstico copiado.");
+    } catch {
+      this.gestureDiagnosticCopyText.value = text;
+      this.gestureDiagnosticCopyText.hidden = false;
+      this.gestureDiagnosticCopyText.focus();
+      this.gestureDiagnosticCopyText.select();
+      setText(this.gestureDiagnosticStatus, "Copia el texto seleccionado con Ctrl+C o Cmd+C.");
+    }
   }
 
   setControls({ running, starting, calibration, session }) {
@@ -179,9 +211,9 @@ export class UIController {
     }
     for (const side of ["Left", "Right"]) {
       const state = states[side];
-      setText(this.handStatus[side], ambiguous ? "Seguimiento ambiguo" :
-        state ? GESTURES[state.gesture] : "Sin seguimiento");
-      setText(this.geometry[side], state?.geometry.valid && !ambiguous ? this.formatGeometry(state) : "—");
+      setText(this.handStatus[side], state ? isNeutralPose(state) ? "Neutral" : GESTURES[state.gesture]
+        : ambiguous ? "Seguimiento incierto" : "Sin seguimiento");
+      setText(this.geometry[side], state?.geometry.valid ? this.formatGeometry(state) : "—");
     }
     setText(this.handCounter, "Manos: " + hands.length);
     this.fpsStart ??= now;
@@ -226,7 +258,9 @@ export class UIController {
       ctx.arc(x, y, Math.max(2, width / 230), 0, Math.PI * 2);
       ctx.fill();
     }
-    const label = SIDES[handedness] + (state ? " · " + GESTURES[state.gesture] : " · seguimiento incierto");
+    const label = SIDES[handedness] + (state
+      ? " · " + (isNeutralPose(state) ? "Neutral" : GESTURES[state.gesture])
+      : " · seguimiento incierto");
     const fontSize = Math.max(16, width / 42);
     ctx.font = "bold " + fontSize + "px system-ui";
     const labelWidth = ctx.measureText(label).width;

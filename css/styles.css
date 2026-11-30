@@ -86,6 +86,19 @@ button:disabled { opacity: .48; cursor: default; }
 .hand-card h3 { color: var(--left); }
 .hand-card.right h3 { color: var(--right); }
 .hand-card p, summary, pre { font-size: .8rem; color: var(--muted); }
+.gesture-diagnostics { margin-top: 1rem; }
+.gesture-diagnostics summary { font-weight: 700; color: var(--accent); padding: .35rem 0; }
+#gestureDiagnosticsCopyText { width: 100%; min-height: 5rem; }
+.gesture-diagnostics > pre {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  max-height: 22rem;
+  min-height: 5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: .75rem;
+}
 summary { cursor: pointer; margin-top: .5rem; }
 pre { white-space: pre-wrap; margin-block: .45rem 0; }
 .command-display {

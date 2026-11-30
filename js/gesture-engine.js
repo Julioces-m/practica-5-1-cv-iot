@@ -10,6 +10,10 @@ export const GESTURES = Object.freeze({
   UNKNOWN: "UNKNOWN"
 });
 
+export function isNeutralPose(state) {
+  return state?.gesture === GESTURES.INDEX && state.tilt === 0;
+}
+
 export function classifyGesture(landmarks, options = {}) {
   const geometry = analyzeHandGeometry(landmarks, options);
   if (!geometry.valid) return { gesture: GESTURES.UNKNOWN, reason: geometry.reason, geometry, counts: null };
@@ -38,6 +42,7 @@ export function classifyGesture(landmarks, options = {}) {
   if (extended >= (options.minimumExtended ?? 3) && curled <= 1) {
     return result(GESTURES.OPEN_PALM, "Palma abierta");
   }
-  return result(GESTURES.UNKNOWN, "Configuración de dedos ambigua");
+  return result(GESTURES.UNKNOWN,
+    `Configuración fuera del catálogo (${extended} extendidos, ${curled} flexionados, ${counts.uncertain} inciertos)`);
 }
 

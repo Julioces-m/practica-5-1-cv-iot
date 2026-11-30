@@ -9,6 +9,7 @@
 | `hand-geometry.js`, `gesture-engine.js`, `pose-tracking.js` | Validación, métricas 3D, clasificación y memoria de histéresis por mano. |
 | `calibration.js` | Referencia neutral por mano, vector 0–9, zona muerta e histéresis angular. |
 | `gesture-command-mapper.js` | Catálogo preliminar y arbitraje de propuestas entre manos. |
+| `gesture-diagnostics.js` | Toma una instantánea del reconocimiento por mano, la estabilidad y el motivo de STOP. Conserva cambios recientes en memoria y exporta texto sin fotogramas ni coordenadas crudas. |
 | `command-controller.js`, `lab-session.js` | Estabilidad, tolerancia a pérdidas, prioridad STOP, modos e invalidación. Despacho local disponible y entrada remota condicionada. |
 | `remote-config.js`, `api-client.js`, `ws-client.js`, `remote-control.js` | Configuración, transporte REST, sesión de panel WSS y validación del vehículo y su catálogo. |
 | `ui.js` | Canvas y etiquetas, geometría, controles, estados, leyenda y consola en memoria. |
@@ -26,6 +27,8 @@
 | ERROR | Fallo de apertura, pista o inferencia. Limpia la sesión y permite intentar abrir la cámara de nuevo. |
 
 La escalada por pérdida o ambigüedad usa 200 ms. El vigilante de fotogramas cubre video congelado. El navegador también aplica STOP al ocultar la pestaña. Al cambiar de gesto se desactiva la orden local anterior y se mide una ventana nueva. Al cambiar de fuente en la futura integración se requiere un STOP, como se especifica en el documento de CONTROL.
+
+El arbitraje excluye el índice centrado una vez calibrada su mano. Un gesto válido de la otra mano puede proponer un comando. Dos propuestas incompatibles o una lateralidad ambigua conservan el tratamiento de conflicto. El panel muestra el motivo informado por el seguimiento, la calibración o el controlador.
 
 ## Integración de transporte
 

@@ -30,6 +30,8 @@ export class HandTracker {
       return {
         landmarks,
         worldLandmarks: result.worldLandmarks?.[index],
+        rawHandedness: category?.categoryName ?? null,
+        handednessScore: category?.score ?? null,
         handedness: normalizeHandedness(category, { minimumScore: CONFIG.mediapipe.handednessConfidence })
       };
     });

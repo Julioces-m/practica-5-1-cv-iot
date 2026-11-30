@@ -1,13 +1,11 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  classifyGesture,
-  GESTURES
-} from "../js/gesture-engine.js";
+import { classifyGesture, GESTURES, isNeutralPose } from "../js/gesture-engine.js";
 import { NeutralCalibration } from "../js/calibration.js";
-import { mapGesturesToCommand } from "../js/gesture-command-mapper.js";
+import { CATALOG, mapGesturesToCommand } from "../js/gesture-command-mapper.js";
 import { PoseTracking } from "../js/pose-tracking.js";
+import { LabSession } from "../js/lab-session.js";
 
 function makeHand({ curled = [], pinch = false } = {}) {
   const points = Array.from({ length: 21 }, () => ({
@@ -126,4 +124,70 @@ test("los landmarks de dos índices permiten calibrar y mapear la inclinación e
     const { states } = tracking.observe([input("Right", angle)], 1, calibration.reference);
     assert.equal(mapGesturesToCommand(states).candidateCommand, command);
   }
+});
+
+function detection(handedness, pose = {}, degrees = 0) {
+  const radians = degrees * Math.PI / 180;
+  return {
+    handedness, rawHandedness: handedness, handednessScore: 0.99,
+    landmarks: makeHand(pose).map(({ x, y, z }) => ({
+      x: (handedness === "Left" ? 0.3 : 0.7) + (x * Math.cos(radians) - y * Math.sin(radians)) / 12,
+      y: 0.8 - (x * Math.sin(radians) + y * Math.cos(radians)) / 12,
+      z
+    }))
+  };
+}
+
+const indexPose = { curled: ["middle", "ring", "pinky"] };
+const vPose = { curled: ["ring", "pinky"] };
+const fistPose = { curled: ["index", "middle", "ring", "pinky"] };
+const reference = { Left: 0, Right: 0 };
+
+test("clasifica los diez mandos con la otra mano neutral y reserva DETENER para ambos puños", () => {
+  const inputs = [
+    ["Right", {}, 0], ["Right", { pinch: true }, 0],
+    ["Left", {}, 0], ["Left", { pinch: true }, 0],
+    ["Right", indexPose, 25], ["Right", indexPose, -25],
+    ["Left", indexPose, -25], ["Left", indexPose, 25],
+    ["Right", vPose, 0], ["Left", vPose, 0]
+  ];
+  const actual = inputs.map(([side, pose, tilt]) => {
+    const opposite = side === "Left" ? "Right" : "Left";
+    const { states, ambiguous } = new PoseTracking().observe([
+      detection(side, pose, tilt), detection(opposite, indexPose)
+    ], 1, reference);
+    const mapped = mapGesturesToCommand(states);
+    assert.equal(ambiguous || mapped.ambiguous, false);
+    assert.equal(states[opposite].tilt, 0);
+    assert.deepEqual(mapped.candidates, [{ side, command: mapped.candidateCommand }]);
+    assert.equal(mapGesturesToCommand({ [side]: states[side] }).candidateCommand, mapped.candidateCommand);
+    return mapped.candidateCommand;
+  });
+
+  const session = new LabSession();
+  session.open();
+  const stopped = new PoseTracking().observe([
+    detection("Left", fistPose), detection("Right", fistPose)
+  ], 1, reference);
+  session.frame(stopped.states, stopped.ambiguous, 1);
+  actual.push(session.lastDecision.command);
+  assert.equal(session.lastStop.reason, "Ambos puños");
+  assert.deepEqual(actual, CATALOG.map(entry => entry.command));
+});
+
+test("la geometría indica explícitamente cuando la proyección de la palma impide aceptar un índice", () => {
+  const { states } = new PoseTracking().observe([detection("Left", indexPose, 90)], 1, reference, { diagnose: true });
+  assert.equal(states.Left.gesture, GESTURES.UNKNOWN);
+  assert.match(states.Left.reason, /Eje 0–9 fuera del rango/);
+  assert.ok(Math.abs(states.Left.indexAngle) > 75);
+});
+
+test("ver un índice antes de calibrar no equivale a verificar la referencia neutral", () => {
+  const pose = new PoseTracking();
+  const hands = [detection("Left", indexPose)];
+  const uncalibrated = pose.observe(hands, 1, null).states.Left;
+  assert.equal(uncalibrated.gesture, GESTURES.INDEX);
+  assert.equal(uncalibrated.tilt, null);
+  assert.equal(isNeutralPose(uncalibrated), false);
+  assert.equal(isNeutralPose(pose.observe(hands, 1, reference).states.Left), true);
 });

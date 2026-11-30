@@ -7,7 +7,7 @@ const output = path.join(root, "dist");
 const appFiles = [
   "index.html", "assets/favicon.svg", "css/styles.css", "css/camera.css", "css/responsive.css",
   "js/app.js", "js/main.js", "js/api-client.js", "js/calibration.js", "js/camera.js",
-  "js/command-controller.js", "js/config.js", "js/gesture-command-mapper.js", "js/gesture-engine.js",
+  "js/command-controller.js", "js/config.js", "js/gesture-command-mapper.js", "js/gesture-diagnostics.js", "js/gesture-engine.js",
   "js/hand-geometry.js", "js/hand-observation.js", "js/hand-tracker.js", "js/lab-session.js",
   "js/pose-tracking.js", "js/remote-config.js", "js/remote-control.js", "js/ui.js", "js/ws-client.js"
 ];

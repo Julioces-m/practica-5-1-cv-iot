@@ -26,11 +26,13 @@ const session = new LabSession(event => {
 let tracker = null;
 let starting = false;
 let lastFrame = null;
+let lastObservation = null;
 let pageGeneration = 0;
 let frameTimer = null;
 
 function syncControls() {
   ui.setControls({ running: camera.running, starting, calibration, session });
+  ui.updateGestureDiagnostics({ observation: lastObservation, session, calibration, running: camera.running });
 }
 
 function clearTracking() {
@@ -41,6 +43,7 @@ function clearTracking() {
   calibration.reset();
   poses.reset();
   lastFrame = null;
+  lastObservation = null;
   ui.clearCamera();
 }
 
@@ -62,12 +65,14 @@ function onFrame(video, now) {
   frameTimer = setTimeout(onMissingFrame, CONFIG.safety.safetyTimeoutMs);
 
   const hands = tracker.detect(video, now);
-  const { states, ambiguous } = poses.observe(hands, video.videoWidth / video.videoHeight, calibration.reference);
+  const diagnose = ui.gestureDiagnostics.open;
+  lastObservation = poses.observe(hands, video.videoWidth / video.videoHeight, calibration.reference, { diagnose });
+  const { states, ambiguous, observations } = lastObservation;
   const wasCollecting = calibration.collecting;
   calibration.observe(states, now, ambiguous);
   if (wasCollecting && calibration.reference) ui.log("Referencia neutral capturada para ambas manos.");
 
-  session.frame(states, ambiguous, now);
+  session.frame(states, ambiguous, now, observations.filter(hand => hand.issue).map(hand => hand.issue));
   ui.drawHands(hands, states, ambiguous, now);
   syncControls();
 }
@@ -80,6 +85,7 @@ function onMissingFrame() {
     return;
   }
   frameTimer = null;
+  lastObservation = null;
   poses.reset();
   calibration.clearSamples();
   session.checkFrameTimeout(now);
@@ -141,6 +147,15 @@ ui.controls.arm.addEventListener("click", () => {
   if (!document.hidden && session.arm(performance.now(), calibration.reference)) {
     ui.log("Control " + session.controlMode + " armado manualmente.");
   }
+  syncControls();
+});
+
+ui.gestureDiagnostics.addEventListener("toggle", syncControls);
+document.getElementById("clearGestureDiagnostics").addEventListener("click", () => {
+  ui.gestureDiagnosticHistory.clear(session.lastStop);
+  ui.gestureDiagnosticCopyText.hidden = true;
+  ui.gestureDiagnosticCopyText.value = "";
+  ui.gestureDiagnosticStatus.textContent = "Historial limpiado.";
   syncControls();
 });
 

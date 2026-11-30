@@ -74,6 +74,17 @@
             <details><summary>Geometría</summary><pre id="rightGeometry">—</pre></details>
           </article>
         </div>
+        <details id="gestureDiagnostics" class="gesture-diagnostics">
+          <summary>Diagnóstico de gestos</summary>
+          <p class="muted">Muestra medidas locales y cambios recientes. La copia contiene solo texto, sin imágenes ni coordenadas de landmarks.</p>
+          <div class="actions">
+            <button id="copyGestureDiagnostics" type="button">Copiar diagnóstico</button>
+            <button id="clearGestureDiagnostics" type="button">Limpiar historial</button>
+          </div>
+          <p id="gestureDiagnosticsStatus" class="muted" role="status"></p>
+          <textarea id="gestureDiagnosticsCopyText" aria-label="Texto de diagnóstico para copiar" readonly hidden></textarea>
+          <pre id="gestureDiagnosticsCurrent" tabindex="0">Abre la cámara para ver las mediciones.</pre>
+        </details>
       </section>
 
       <div class="sidebar">
