@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NeutralCalibration, palmVector, tiltFromNeutral, tiltWithHysteresis } from "../js/calibration.js";
-import { GESTURES } from "../js/gesture-engine.js";
-import { indexHands, normalizeHandedness, previewX } from "../js/hand-observation.js";
+import { NeutralCalibration, palmVector, tiltFromNeutral, tiltWithHysteresis } from "../assets/js/calibration.js";
+import { GESTURES } from "../assets/js/gesture-engine.js";
+import { indexHands, normalizeHandedness, previewX } from "../assets/js/hand-observation.js";
 
 const landmarks = Array.from({ length: 21 }, (_, index) => ({ x: index / 30, y: 1 - index / 30, z: 0 }));
 const index = angle => ({ gesture: GESTURES.INDEX, vector: { angle } });

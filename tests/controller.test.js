@@ -1,7 +1,7 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
-import { CommandController } from "../js/command-controller.js";
-import { GESTURES } from "../js/gesture-engine.js";
+import { CommandController } from "../assets/js/command-controller.js";
+import { GESTURES } from "../assets/js/gesture-engine.js";
 
 test("no activa una orden antes de 250 ms", () => {
   const controller = new CommandController();

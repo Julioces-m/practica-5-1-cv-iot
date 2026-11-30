@@ -1,8 +1,8 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 
-import { GESTURES } from "../js/gesture-engine.js";
-import { CATALOG, mapGesturesToCommand } from "../js/gesture-command-mapper.js";
+import { GESTURES } from "../assets/js/gesture-engine.js";
+import { CATALOG, mapGesturesToCommand } from "../assets/js/gesture-command-mapper.js";
 
 test("mano derecha abierta produce AVANZAR", () => {
   const result = mapGesturesToCommand({

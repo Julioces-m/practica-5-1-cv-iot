@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
@@ -6,7 +6,7 @@ import {
   angleDegrees,
   distance3D,
   validateLandmarks
-} from "../js/hand-geometry.js";
+} from "../assets/js/hand-geometry.js";
 
 function makeLandmarks() {
   return Array.from({ length: 21 }, (_, index) => ({

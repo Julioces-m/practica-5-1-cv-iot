@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { REMOTE_CONFIG } from "../js/remote-config.js";
-import { parsePanelMessage, VehicleSocket } from "../js/ws-client.js";
+import { REMOTE_CONFIG } from "../assets/js/remote-config.js";
+import { parsePanelMessage, VehicleSocket } from "../assets/js/ws-client.js";
 
 const auth = { tipo_evento: "autenticacion_exitosa", rol_conexion: "panel", vehiculo_id: 1 };
 const movement = { tipo_evento: "movimiento_individual", vehiculo_id: 1, comando: "DETENER", codigo: 11 };

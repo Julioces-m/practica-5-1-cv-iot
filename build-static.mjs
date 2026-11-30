@@ -5,11 +5,11 @@ import { fileURLToPath } from "node:url";
 const root = await realpath(path.dirname(fileURLToPath(import.meta.url)));
 const output = path.join(root, "dist");
 const appFiles = [
-  "index.html", "assets/favicon.svg", "css/styles.css", "css/camera.css", "css/responsive.css",
-  "js/app.js", "js/main.js", "js/api-client.js", "js/calibration.js", "js/camera.js",
-  "js/command-controller.js", "js/config.js", "js/gesture-command-mapper.js", "js/gesture-diagnostics.js", "js/gesture-engine.js",
-  "js/hand-geometry.js", "js/hand-observation.js", "js/hand-tracker.js", "js/lab-session.js",
-  "js/pose-tracking.js", "js/remote-config.js", "js/remote-control.js", "js/ui.js", "js/ws-client.js"
+  "index.html", "assets/favicon.svg", "assets/css/styles.css", "assets/css/camera.css", "assets/css/responsive.css",
+  "assets/js/app.js", "assets/js/main.js", "assets/js/api-client.js", "assets/js/calibration.js", "assets/js/camera.js",
+  "assets/js/command-controller.js", "assets/js/config.js", "assets/js/gesture-command-mapper.js", "assets/js/gesture-diagnostics.js", "assets/js/gesture-engine.js",
+  "assets/js/hand-geometry.js", "assets/js/hand-observation.js", "assets/js/hand-tracker.js", "assets/js/lab-session.js",
+  "assets/js/pose-tracking.js", "assets/js/remote-config.js", "assets/js/remote-control.js", "assets/js/ui.js", "assets/js/ws-client.js"
 ];
 const mediaPipeFiles = [
   "vision_bundle.mjs", "wasm/vision_wasm_internal.js", "wasm/vision_wasm_internal.wasm",

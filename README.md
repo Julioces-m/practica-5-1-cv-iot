@@ -19,7 +19,7 @@ npm.cmd test
 npm.cmd run dev
 ```
 
-Abre [el laboratorio local](http://localhost:5500). El servidor escucha únicamente en el equipo local y sirve la misma salida `dist/` prevista para Vercel. La compilación copia el JS y WASM de MediaPipe a `dist/vendor/mediapipe/`. Al iniciar la cámara, el navegador obtiene el modelo desde el origen HTTPS de Google configurado en `js/config.js`. Para volver a comprobar los archivos después de editar, ejecuta `npm.cmd run build`.
+Abre [el laboratorio local](http://localhost:5500). El servidor escucha únicamente en el equipo local y sirve la misma salida `dist/` prevista para Vercel. La compilación copia el JS y WASM de MediaPipe a `dist/vendor/mediapipe/`. Al iniciar la cámara, el navegador obtiene el modelo desde el origen HTTPS de Google configurado en `assets/js/config.js`. Para volver a comprobar los archivos después de editar, ejecuta `npm.cmd run build`.
 
 1. Pulsa **Iniciar cámara** y concede acceso a la cámara en el navegador.
 2. Pulsa **Calibrar ambas manos**. Sostén ambos índices orientados hacia arriba, con los otros dedos flexionados, durante al menos 500 ms.
@@ -33,6 +33,8 @@ En **Integración AWS**, el botón **Consultar diagnóstico** envía un GET real
 Los clientes REST y WSS están implementados. La configuración mantiene cerrado el inicio de sesión hasta confirmar el transporte hacia FastAPI y el protocolo WSS desplegado. El catálogo local 1–11 sigue siendo una propuesta para AWS. Consulta [los contratos identificados y su evidencia](docs/API-CONTRACTS.md) y [las instrucciones condicionales de Postman](docs/POSTMAN-WSS.md).
 
 ## Documentación
+
+`index.html` es la entrada del sitio. Los módulos del navegador viven en `assets/js/` y las hojas de estilo en `assets/css/`. La compilación incluye MediaPipe y sus avisos en `dist/vendor/mediapipe/`.
 
 - [Instalación y publicación en GitHub y Vercel](docs/PUBLICACION.md)
 - [Guía de capturas y evidencias](evidencias/README.md)

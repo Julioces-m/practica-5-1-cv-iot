@@ -39,7 +39,7 @@ Un índice detectado antes de la calibración se identifica como pose de índice
 
 En la verificación local con imágenes públicas, el índice vertical, la V y el puño se clasificaron en CPU. La foto de dos manos en postura natural dio dedos inciertos. La muestra de dos manos derechas dio lateralidad duplicada con puntuaciones altas. Son casos distintos que la interfaz anterior agrupaba. Las fotos no identifican la causa concreta de un vídeo de webcam. [Muestras de gestos de MediaPipe](https://github.com/google-ai-edge/mediapipe-samples/blob/main/examples/gesture_recognizer/python/gesture_recognizer.ipynb) · [Coordenadas y lateralidad en Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker)
 
-Edita las reglas, lados y etiquetas en `CATALOG` dentro de `js/gesture-command-mapper.js`. Los umbrales están en `js/config.js`. DETENER se arbitra por una vía prioritaria independiente del catálogo.
+Edita las reglas, lados y etiquetas en `CATALOG` dentro de `assets/js/gesture-command-mapper.js`. Los umbrales están en `assets/js/config.js`. DETENER se arbitra por una vía prioritaria independiente del catálogo.
 
 ## Correspondencia para AWS
 

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ApiClient } from "../js/api-client.js";
-import { REMOTE_CONFIG } from "../js/remote-config.js";
+import { ApiClient } from "../assets/js/api-client.js";
+import { REMOTE_CONFIG } from "../assets/js/remote-config.js";
 
 const config = { ...REMOTE_CONFIG, authenticationEnabled: true, movementEnabled: true };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status });

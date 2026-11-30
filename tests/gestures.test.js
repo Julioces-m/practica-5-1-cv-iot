@@ -1,11 +1,11 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 
-import { classifyGesture, GESTURES, isNeutralPose } from "../js/gesture-engine.js";
-import { NeutralCalibration } from "../js/calibration.js";
-import { CATALOG, mapGesturesToCommand } from "../js/gesture-command-mapper.js";
-import { PoseTracking } from "../js/pose-tracking.js";
-import { LabSession } from "../js/lab-session.js";
+import { classifyGesture, GESTURES, isNeutralPose } from "../assets/js/gesture-engine.js";
+import { NeutralCalibration } from "../assets/js/calibration.js";
+import { CATALOG, mapGesturesToCommand } from "../assets/js/gesture-command-mapper.js";
+import { PoseTracking } from "../assets/js/pose-tracking.js";
+import { LabSession } from "../assets/js/lab-session.js";
 
 function makeHand({ curled = [], pinch = false } = {}) {
   const points = Array.from({ length: 21 }, () => ({

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LabSession, MODES } from "../js/lab-session.js";
-import { GESTURES } from "../js/gesture-engine.js";
+import { LabSession, MODES } from "../assets/js/lab-session.js";
+import { GESTURES } from "../assets/js/gesture-engine.js";
 
 const hand = gesture => ({ gesture, tilt: 0 });
 const neutral = { Right: hand(GESTURES.INDEX) };

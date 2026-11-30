@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NeutralCalibration, screenVector } from "../js/calibration.js";
-import { GestureDiagnosticHistory, describeGestureDiagnostics } from "../js/gesture-diagnostics.js";
-import { GESTURES } from "../js/gesture-engine.js";
-import { mapGesturesToCommand } from "../js/gesture-command-mapper.js";
-import { LabSession, MODES } from "../js/lab-session.js";
-import { PoseTracking } from "../js/pose-tracking.js";
+import { NeutralCalibration, screenVector } from "../assets/js/calibration.js";
+import { GestureDiagnosticHistory, describeGestureDiagnostics } from "../assets/js/gesture-diagnostics.js";
+import { GESTURES } from "../assets/js/gesture-engine.js";
+import { mapGesturesToCommand } from "../assets/js/gesture-command-mapper.js";
+import { LabSession, MODES } from "../assets/js/lab-session.js";
+import { PoseTracking } from "../assets/js/pose-tracking.js";
 
 const neutral = { gesture: GESTURES.INDEX, tilt: 0 };
 const palm = { gesture: GESTURES.OPEN_PALM };

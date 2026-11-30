@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CATALOG } from "../js/gesture-command-mapper.js";
-import { LabSession, MODES } from "../js/lab-session.js";
-import { GESTURES } from "../js/gesture-engine.js";
-import { RemoteControl, verifiedCatalog } from "../js/remote-control.js";
-import { ApiClient } from "../js/api-client.js";
-import { REMOTE_CONFIG } from "../js/remote-config.js";
+import { CATALOG } from "../assets/js/gesture-command-mapper.js";
+import { LabSession, MODES } from "../assets/js/lab-session.js";
+import { GESTURES } from "../assets/js/gesture-engine.js";
+import { RemoteControl, verifiedCatalog } from "../assets/js/remote-control.js";
+import { ApiClient } from "../assets/js/api-client.js";
+import { REMOTE_CONFIG } from "../assets/js/remote-config.js";
 
 test("valida el ID de servidor, código activo, nombre y vehículo del catálogo", () => {
   const rows = CATALOG.map(({ id, command }) => ({

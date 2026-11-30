@@ -21,7 +21,7 @@ El servidor reconstruye `dist/` al iniciar y sirve esa carpeta en [localhost:550
 
 | Destino | Contenido |
 | --- | --- |
-| GitHub | Aplicación `index.html`, `assets/`, `css/` y módulos JS activos de `js/`; `build-static.mjs`, `dev-server.mjs`, manifiestos npm, `vercel.json`, archivos de exclusión, `tests/`, `licenses/`, README, documentación técnica y guías públicas de evidencias. Se conserva el puente público necesario para el diagnóstico. |
+| GitHub | Aplicación `index.html` y recursos de `assets/` (favicon, CSS y módulos JavaScript); `build-static.mjs`, `dev-server.mjs`, manifiestos npm, `vercel.json`, archivos de exclusión, `tests/`, `licenses/`, README, documentación técnica y guías públicas de evidencias. Se conserva el puente público necesario para el diagnóstico. |
 | Vercel | Solo los 30 archivos generados en `dist/`. Incluyen HTML, CSS, JS del cliente, favicon, bundle de MediaPipe, dos cargadores y dos binarios WASM, licencia y avisos de terceros. |
 | Archivos locales | Respaldo `js/main.js.bak`, dependencias instaladas, `dist/` en Git, archivos de entorno, claves, registros, capturas e informe institucional dentro de `evidencias/informe/`. |
 
